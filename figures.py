@@ -94,7 +94,78 @@ def stress():
     save(fig,"rotation")
 
 
+
+def retrieval(data):
+    """Show row/column retrieval and the closest competitor for each direction."""
+    from matplotlib.colors import LinearSegmentedColormap
+    from matplotlib.patches import Rectangle
+    from analyze_course import summarize
+    scores = np.array(data["pairwise_cosine"])
+    stats = summarize(data)
+    fig = plt.figure(figsize=(10.1,4.45))
+    ax = fig.add_axes([.045,.145,.405,.785])
+    cm = LinearSegmentedColormap.from_list("score",["#f3f7f6","#b6dad5","#439e9b","#00464b"])
+    im = ax.imshow(scores, cmap=cm,vmin=.4,vmax=.82,aspect="auto")
+    ids = [f"{x:02}" for x in range(1,11)]
+    ax.set_xticks(range(10),ids)
+    ax.set_yticks(range(10),ids)
+    ax.tick_params(length=0, pad=5,labelsize=10.8)
+    ax.set_ylabel("Image ID",fontsize=11)
+    ax.set_title("A    Cosine similarity by text ID",loc="left",fontsize=12.3,color=ink,weight="bold",pad=10)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    for i in range(10):
+        for j in range(10):
+            if i==j:
+                ax.text(j,i,f"{scores[i,j]:.2f}".lstrip("0"),ha="center",va="center",color="white",fontsize=10,weight="bold")
+    ax.add_patch(Rectangle((7.53,8.53),.94,.94,fill=False,edgecolor="#e07b1c",lw=2.6))
+    cb=fig.colorbar(im,cax=fig.add_axes([.046,.024,.402,.028]),orientation="horizontal",ticks=[.4,.5,.6,.7,.8])
+    cb.outline.set_visible(False)
+    cb.ax.tick_params(length=0,pad=2,labelsize=10.5)
+    ax=fig.add_axes([.57,.145,.41,.785])
+    ax.set_title("B    Top-1 minus Top-2",loc="left",fontsize=12.3,color=ink,weight="bold",pad=10)
+    ax.set_xlim(0,.261)
+    ax.set_xticks(np.arange(6)*.05)
+    ax.set_ylim(9.5,-.5)
+    ax.set_yticks(range(10),ids)
+    ax.tick_params(length=0,pad=5,labelsize=10.5)
+    ax.set_axisbelow(True)
+    ax.xaxis.grid(color="#dce8eb")
+    for j,(key,name,color) in enumerate([("i2t","Image to text",teal),("t2i","Text to image","#547ca9")]):
+        gaps = np.array(stats[key]["margins"])
+        y = np.arange(10)+.17*(2*j-1)
+        ax.barh(y,gaps,height=.29,color=color,label=name)
+        i = int(gaps.argmin())
+        ax.text(gaps[i]+.005,y[i],f"{gaps[i]:.4f}",va="center",fontsize=10.6,color=ink,weight="bold")
+    ax.legend(loc="upper center",bbox_to_anchor=(.48,-.085),ncol=2,fontsize=10.7,frameon=False,
+              handlelength=1.05,columnspacing=1.3,handletextpad=.5)
+    save(fig,"retrieval")
+
+
+def phrases(data):
+    """Each phrase uses the same ten images in the same order."""
+    fig, axes = plt.subplots(3,1,figsize=(9.8,3.35), sharex=True)
+    for ax,(query,v) in zip(axes,data["query_examples"].items()):
+        order = np.argsort(-np.asarray(v),kind="stable")
+        colors = [teal if j==order[0] else "#d87f27" if j==order[1] else "#b4cbd3" for j in range(10)]
+        ax.bar(range(10),v,color=colors,width=.73)
+        ax.set_xlim(-.6,9.6)
+        ax.set_ylim(0,.96)
+        ax.set_yticks([])
+        ax.set_ylabel(query,rotation=0,ha="right",va="center",labelpad=9,fontsize=12,weight="bold",color=ink)
+        ax.tick_params(length=0,pad=5,labelsize=11.5)
+        for j in order[:2]:
+            ax.text(j,v[j]+.028,f"{v[j]:.4f}",ha="center",color=ink,weight="bold",fontsize=11.5)
+    axes[-1].set_xticks(range(10),[f"{x:02}" for x in range(1,11)])
+    fig.subplots_adjust(hspace=.16)
+    save(fig,"phrases")
+
+
 if __name__=="__main__":
+    data = json.loads(Path("evidence/clip_scores.json").read_text(encoding="utf-8"))
     pipeline()
+    retrieval(data)
+    phrases(data)
+    # Keep the separate geometric control figures available for teaching.
     scores()
     stress()

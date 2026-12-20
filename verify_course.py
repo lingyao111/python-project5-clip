@@ -55,6 +55,16 @@ def main():
         ranks = [1+int(np.flatnonzero(test.model.rank(row)==i)[0]) for i,row in enumerate(matrix)]
         result["diagonal_retrieval"][name] = {"ranks":ranks, "hits1":ranks.count(1),
                                                "hits3":sum(r<=3 for r in ranks)}
+    # Store only the retrieval evidence needed for the final report.
+    import platform
+    from PIL import __version__ as pillow_version
+    result["versions"] = {"python":platform.python_version(), "numpy":np.__version__, "pillow":pillow_version}
+    result["gallery_ids"] = [row["article_id"] for row in test.gallery]
+    result["cases"] = test.demo["cases"]
+    result["query_examples"] = {}
+    for phrase in ["a panda", "a vintage car", "a flock of birds"]:
+        q = test.model.encode_text(phrase)
+        result["query_examples"][phrase] = test.model.similarity(test.images,q)[:,0].tolist()
     out = ROOT/"evidence/course_results.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf8")

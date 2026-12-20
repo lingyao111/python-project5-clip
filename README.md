@@ -2,7 +2,21 @@
 
 输入一句英文，在图库里找图片。上传一张照片，在候选描述中找最相似的一句。返回前 K 项，并用 Matplotlib 画出所有候选的余弦相似度。图片和描述来自同一条图库记录，系统不会生成新的描述。
 
-**复现范围**　课程权重和十案例材料需从教师发放的 P4 学生包本地还原。没有权重时，网页清楚标记为七维几何对照实验，只能检索受控图形。本仓库提供完整的模型计算代码，未附带教师权重、新闻图片、原始 CSV 或预存的教师向量。课程实测结果只能由实际运行产生。
+**复现范围**　课程权重和十案例材料需从教师发放的 P4 学生包本地还原。没有权重时，网页清楚标记为七维几何对照实验，只能检索受控图形。本仓库提供完整的模型计算代码，未附带教师权重、新闻图片、原始 CSV 或预存的教师向量。下方课程验收数据来自原始权重的本地运行。
+
+## 课程验收结果
+
+教师 FP32 对照通过，指定案例 **10/10**（文搜图 5/5、图搜文 5/5）。图像与文本嵌入相对参考向量的最大绝对误差分别为 4.126 × 10⁻⁷ 和 2.757 × 10⁻⁷，对称损失为 1.2922 × 10⁻⁵。此次课程验收使用 Python 3.13.5、NumPy 2.4.6、Pillow 12.2.0。
+
+同一组十条记录按行、列分别检索，各有 10/10 个配对排在首位。两个方向的最小领先分差分别为 0.0962（图搜文）、0.0989（文搜图）。教师案例是其中的子集。以上结果仅描述十条演示记录。
+
+| 额外英文查询 | Top-1 图库编号 | 首位得分 | 次位得分 | 分差 |
+| --- | ---: | ---: | ---: | ---: |
+| a panda | 08 | 0.7133 | 0.5523 | 0.1610 |
+| a vintage car | 07 | 0.6900 | 0.5396 | 0.1504 |
+| a flock of birds | 05 | 0.7046 | 0.6085 | 0.0961 |
+
+图库编号从 01 开始，分差按未舍入分数计算。[保存的分数](evidence/clip_scores.json) 仅含数值、运行版本和三个查询短语。无需权重即可用 `python -B analyze_course.py` 复算排名、分差及配对均值。重新运行模型需要按第 2 节恢复课程文件。
 
 ## 1. 快速启动
 
@@ -31,6 +45,7 @@ python -B -m uvicorn app:app --host 127.0.0.1 --port 8000
    
 ```bash
 python -B verify_course.py
+python -B analyze_course.py --input evidence/course_results.json
 python -B test.py --check
 python -B test.py --text "a panda" --output results
 python -B test.py --image demo_data/images/n24_017ea726-ccc3-5ace-840d-11dac408bbea.jpg
@@ -57,7 +72,7 @@ python -B test.py --image demo_data/images/n24_017ea726-ccc3-5ace-840d-11dac408b
 | `python -B control.py` | 12 个图文对、两种几何判别方法、四种角度，见 [逐条名次](evidence/control.json) |
 | `python -B audit.py data.csv` | 需要课程根目录的原始 CSV，见 [元数据摘要](evidence/audit.json) |
 
-复现实测环境为 Python 3.12.16、NumPy 2.3.5、Pillow 13.0.0、FastAPI 0.141.1、Matplotlib 3.10.8。数值对照另需 SciPy，建议至少 2 GB 可用内存。不同 CPU 的矩阵乘法会有微小舍入差异。随机权重只驻留内存，未经过训练，无法评估语义质量。原包 CHECKS.json 仅描述发包状态。
+本地单元测试和几何对照的环境为 Python 3.12.16、NumPy 2.3.5、Pillow 13.0.0、FastAPI 0.141.1、Matplotlib 3.10.8。数值对照另需 SciPy，建议至少 2 GB 可用内存。不同 CPU 的矩阵乘法会有微小舍入差异。随机权重只驻留内存，未经过训练，无法评估语义质量。原包 CHECKS.json 仅描述发包状态。
 
 ## 4. 实现与排错
 
@@ -71,4 +86,4 @@ python -B test.py --image demo_data/images/n24_017ea726-ccc3-5ace-840d-11dac408b
 
 课程原有预处理、helpers.py、test.py 和 requirements.txt 保持原样。三个待补文件保留原 Step 说明，其余为扩展。授课材料来源为深圳大学 Python 程序设计 P4 学生包与《04-Final-Multimodal-Retrieval》。报告中的红色表示本项目新增或补全的逻辑。公开分享前遵守课程关于源代码与数据的使用规定。
 
-运行 `python -B figures.py` 可从当前几何图库与 evidence/control.json 重新绘制报告所用三幅矢量图，结果保存在 figs/。
+运行 `python -B figures.py` 可用保存的分数重绘报告所用的结构图、相似度矩阵和短语检索图，另输出两张几何对照图，均保存在 figs/。如需按新结果重绘，可先执行 `python -B analyze_course.py --input evidence/course_results.json --export evidence/clip_scores.json`，这会更新本地分数文件。

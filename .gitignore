@@ -9,3 +9,6 @@ results/
 local_gallery/
 .DS_Store
 .env
+
+evidence/course_results.json
+figs/
