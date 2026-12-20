@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图文检索实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#143637;font:15px/1.6 Arial,"Microsoft YaHei",sans-serif}
+header{background:#113b3b;color:white}header div,main{width:min(1180px,92%);margin:auto}
+header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header div{padding:18px 0;font-size:16px;letter-spacing:1px}
+header span{color:#b5e6d8;font-size:14px}h1{font-size:34px;margin:30px 0 6px;letter-spacing:-1px}
+p{margin:5px 0 17px;color:#526b6d}h2{margin:0;font-size:18px}
+.layout{display:grid;grid-template-columns:310px 1fr;gap:24px;align-items:start}
+.panel,article{padding:22px;background:white;border:1px solid #dce6e3;border-radius:15px}
+button,input,textarea,select{font:inherit}button,select{cursor:pointer}button{border:0;padding:9px 14px;border-radius:8px;background:#eaf2f0;color:#13504b}
+button:hover{filter:brightness(.94)}button:disabled{opacity:.6}.tabs{display:flex;padding:4px;background:#eaf2f0;border-radius:10px;margin-bottom:20px}.tabs button{flex:1}.tabs .on{background:white;font-weight:bold;box-shadow:0 2px 4px #1232}
+textarea,input,select{border:1px solid #cbdad7;padding:10px;border-radius:8px;width:100%;background:#fafcfb;color:inherit}
+textarea{resize:vertical;margin-top:6px}select{width:auto;padding:6px 20px}form .row{margin:18px 0}.go{background:#006d69;color:white;width:100%;font-weight:bold;padding:12px}
+small,#msg{font-size:13px;color:#526b6d}#msg{margin-top:12px;overflow-wrap:anywhere}.examples button{font-size:13px;margin:4px 5px 0 0;padding:5px 9px}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+article{min-width:0;padding:12px}article:first-child{border-color:#087970}article img,#preview{background:#fafaf8;object-fit:contain;width:100%;height:152px;border-radius:8px}
+article b{display:block;margin-top:5px;overflow-wrap:anywhere}article strong{color:#006d69;font-variant-numeric:tabular-nums}
+#chart{width:100%;display:block}#chart:not([src]),#preview:not([src]){display:none}#sample{margin-top:8px}summary{cursor:pointer}details{margin:20px 0 36px}#bank{display:flex;gap:6px;flex-wrap:wrap}#bank img{width:75px;height:66px;object-fit:contain}#bank button{padding:4px;background:white}
+@media(max-width:800px){.layout{grid-template-columns:1fr}h1{font-size:26px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px}}
+</style>
+<header><div><b>图文检索实验室</b><span id="mode">正在载入图库</span></div></header>
+<main><h1>用文字找图片，用图片找描述</h1><p id="intro"></p>
+<div class="layout">
+<form class="panel" id="form">
+<div class="tabs"><button type="button" class="on" id="t">文搜图</button><button type="button" id="i">图搜文</button></div>
+<div id="textBox"><label for="query">检索内容</label><textarea id="query" maxlength="500" rows="3"></textarea><div class="examples" id="examples"></div></div>
+<div id="photoBox" hidden><label for="photo">选择本地图片</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><img id="preview" alt="待检索图片"><button type="button" id="sample">使用图库示例</button></div>
+<div class="row"><label for="k">展示数量</label><select id="k"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></div>
+<button class="go" id="go">开始检索</button><div role="status" id="msg"></div>
+</form>
+<section><div class="row"><h2 id="result">检索结果</h2><small>按余弦相似度降序排列</small></div><div id="grid"></div>
+<div class="panel"><div class="row"><h2>全部候选的相似度</h2><small>横轴为图库编号，深绿色为前 K 项</small></div><img id="chart" alt="每个候选项的余弦相似度柱状图"></div></section>
+</div><details><summary>浏览图库并选图检索</summary><div id="bank"></div></details></main>
+<script>
+const el=id=>document.getElementById(id);
+let byText=true,file,previewUrl,info;
+function tab(text){byText=text;el('t').classList.toggle('on',text);el('i').classList.toggle('on',!text);el('photoBox').hidden=text;el('textBox').hidden=!text}
+el('t').onclick=()=>tab(true);el('i').onclick=()=>tab(false);
+function show(f){file=f;if(previewUrl)URL.revokeObjectURL(previewUrl);el('preview').removeAttribute('src');if(f)el('preview').src=previewUrl=URL.createObjectURL(f)}
+el('photo').onchange=e=>show(e.target.files[0]);
+async function sample(n){tab(false);el('photo').value='';show(await (await fetch('/image/'+n)).blob());await search()}
+el('sample').onclick=()=>sample(Math.min(7,info.count-1));
+async function search(){
+ if(el('go').disabled)return;
+ const data=new FormData(),text=el('query').value.trim(),direction=byText;
+ if(direction?!text:!file){el('msg').textContent='请先填写文字或选择图片。';return}
+ if(direction)data.append('text',text);else data.append('photo',file,'query.png');
+ data.append('k',el('k').value);el('go').disabled=true;el('msg').textContent='正在计算相似度…';
+ el('grid').replaceChildren();el('chart').removeAttribute('src');el('result').textContent='检索结果';
+ try{
+ const res=await fetch('/api/search',{method:'POST',body:data});const body=await res.json();
+ if(!res.ok)throw Error(body.detail);
+ for(const [rank,r] of body.items.entries()){
+ const card=document.createElement('article');
+ card.innerHTML='<img><div class="row"><small></small><strong></strong></div><b></b>';
+ const img=card.querySelector('img');img.src='/image/'+r.id;img.alt=r.caption;
+ card.querySelector('small').textContent='#'+(rank+1)+'  ·  图库 '+String(r.id+1).padStart(2,'0');
+ card.querySelector('strong').textContent=r.score.toFixed(4);
+ card.querySelector('b').textContent=r.caption;
+ el('grid').append(card)}
+ el('chart').src='data:image/png;base64,'+body.chart;el('msg').textContent='已比较 '+info.count+' 个候选。并列时保留图库顺序。';
+ el('result').textContent=(direction?'匹配图片':'匹配描述')+'  /  Top '+body.items.length
+ }catch(e){el('msg').textContent=e.message}finally{el('go').disabled=false}
+}
+el('form').onsubmit=e=>{e.preventDefault();search()};
+async function init(){
+ info=await (await fetch('/api/info')).json();const ctrl=info.mode==='control';
+ el('mode').textContent=(ctrl?'几何对照实验':'OpenCLIP ViT-B/32')+'  ·  '+info.count+' 项  /  '+info.dim+' 维';
+ el('intro').textContent=ctrl?'独立规则实验，未使用 CLIP 权重。支持红、黄、蓝、绿和圆形、方形、三角形，请上传浅底单色图形。':'使用课程权重和本地图库。建议输入英文短语，上传图片仅用于本次查询。';
+ const examples=ctrl?['blue triangle','红色圆形','green square']:['a panda','birds','a car'];
+ el('query').value=examples[0];
+ for(const s of examples){const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{el('query').value=s;search()};el('examples').append(b)}
+ for(let j=0;j<info.count;j++){const b=document.createElement('button'),img=document.createElement('img');img.alt='图库 '+(j+1);img.loading='lazy';img.src='/image/'+j;b.append(img);b.onclick=()=>sample(j);el('bank').append(b)}
+ await search()
+}
+init().catch(e=>el('msg').textContent=e.message)
+</script></html>

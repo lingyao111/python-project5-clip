@@ -1,0 +1,32 @@
+test_blank (test_app.WebTests.test_blank) ... ok
+test_cache_invalidation (test_app.WebTests.test_cache_invalidation) ... ok
+test_home (test_app.WebTests.test_home) ... ok
+test_index_bounds (test_app.WebTests.test_index_bounds) ... ok
+test_invalid_k (test_app.WebTests.test_invalid_k) ... ok
+test_no_implicit_fallback (test_app.WebTests.test_no_implicit_fallback) ... ok
+test_reproduce_ablation (test_app.WebTests.test_reproduce_ablation) ... ok
+test_rotated_photo (test_app.WebTests.test_rotated_photo) ... ok
+test_unknown_concept (test_app.WebTests.test_unknown_concept) ... ok
+test_upload_unreadable (test_app.WebTests.test_upload_unreadable) ... ok
+test_word_and_chart (test_app.WebTests.test_word_and_chart) ... ok
+test_attention_manual (test_core.ModelTests.test_attention_manual) ... ok
+test_causal_isolation (test_core.ModelTests.test_causal_isolation) ... ok
+test_heads (test_core.ModelTests.test_heads) ... ok
+test_large_logits (test_core.ModelTests.test_large_logits) ... ok
+test_loss_asymmetric (test_core.ModelTests.test_loss_asymmetric) ... ok
+test_loss_extreme_scale (test_core.ModelTests.test_loss_extreme_scale) ... ok
+test_loss_one (test_core.ModelTests.test_loss_one) ... ok
+test_loss_uniform (test_core.ModelTests.test_loss_uniform) ... ok
+test_patches_all_positions_and_channels (test_core.ModelTests.test_patches_all_positions_and_channels) ... ok
+test_rectangular_similarity (test_core.ModelTests.test_rectangular_similarity) ... ok
+test_residuals (test_core.ModelTests.test_residuals) ... ok
+test_stable_ties (test_core.ModelTests.test_stable_ties) ... ok
+test_text_first_eot (test_core.ModelTests.test_text_first_eot) ... ok
+test_text_projection_direction (test_core.ModelTests.test_text_projection_direction) ... ok
+test_token_truncation (test_core.ModelTests.test_token_truncation) ... ok
+test_zero_cls (test_core.ModelTests.test_zero_cls) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 2.054s
+
+OK

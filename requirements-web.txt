@@ -1,0 +1,5 @@
+-r requirements.txt
+fastapi>=0.110
+uvicorn>=0.25
+python-multipart>=0.0.20
+matplotlib>=3.7

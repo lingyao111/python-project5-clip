@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.cache/
+*.npz
+demo_data/
+data.csv
+results/
+local_gallery/
+.DS_Store
+.env

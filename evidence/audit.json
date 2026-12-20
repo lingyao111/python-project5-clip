@@ -1,0 +1,17 @@
+{
+  "rows": 20000,
+  "unique_article_ids": 20000,
+  "csv_sha256": "1f02d4a487b2cd3d65e68e377b86b83e00efbfce171b1e71ffbe764e929290cb",
+  "unique_image_hash_fields": 20000,
+  "topics": {
+    "arts_culture": 3000,
+    "food": 2000,
+    "health_science": 3000,
+    "homes_lifestyle": 2000,
+    "society_economy": 3000,
+    "sports": 2000,
+    "technology_transport": 3000,
+    "travel": 2000
+  },
+  "demo_metadata_hash_matches": 10
+}

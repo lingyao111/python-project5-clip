@@ -1,0 +1,16 @@
+{
+  "seed": 2026,
+  "weights": "random, untrained",
+  "blocks_per_tower": 12,
+  "image": {
+    "max_abs": 1.226280703231497e-07,
+    "mean_abs": 2.1726280449961016e-08,
+    "max_norm_error": 5.960464477539063e-08
+  },
+  "text": {
+    "max_abs": 1.279465235010102e-07,
+    "mean_abs": 2.7508157549053312e-08,
+    "max_norm_error": 5.960464477539063e-08
+  },
+  "symmetric_loss": 0.7382366849004451
+}
