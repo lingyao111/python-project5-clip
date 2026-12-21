@@ -21,6 +21,16 @@ async def lifespan(app):
     default = "clip" if (ROOT / "openclip.npz").is_file() else "control"
     path = os.getenv("GALLERY_JSON")
     app.state.gallery = Gallery(os.getenv("MODE", default), Path(path).resolve() if path else None)
+    if os.getenv("P5_INTERVIEW") == "1":
+        g = app.state.gallery
+        if g.mode != "clip" or g.images.shape != (10, 512):
+            raise RuntimeError("面试模式需要完整的十对课程图文和双塔权重")
+        # Exercise both live encoders, including the image upload path, before opening a tab.
+        for row, expected in [(g.search(text="a panda")[0], 7),
+                              (g.search(raw=g.records[7][0].read_bytes())[0], 7)]:
+            if row["id"] != expected:
+                raise RuntimeError("双向检索自检未通过，请检查课程数据或清空 .cache 重试")
+        print("双向检索自检通过，正在打开浏览器。", flush=True)
     yield
 
 

@@ -70,10 +70,11 @@ class Gallery:
             self.images = np.stack([pixel_feature(io.BytesIO(raw)) for raw, _ in self.records])
             self.texts = np.stack([text_feature(label) for label in LABELS])
         elif mode == "clip":
-            weights = ROOT / "openclip.npz"
+            course = Path(os.environ.get("P5_COURSE", ROOT))
+            weights = course / "openclip.npz"
             if not weights.is_file():
                 raise FileNotFoundError("CLIP 模式需要原版 openclip.npz，详见 README")
-            self.records = read_records(path or ROOT / "demo_data/cases.json")
+            self.records = read_records(path or course / "demo_data/cases.json")
             self.model = CLIP(weights)
             self.images, self.texts = build_index(self.model, self.records, weights, ROOT / ".cache/index.npz")
         else:

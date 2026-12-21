@@ -1,78 +1,217 @@
-<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>图文检索实验室</title>
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图文检索实验室 · Project 5</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#143637;font:15px/1.6 Arial,"Microsoft YaHei",sans-serif}
-header{background:#113b3b;color:white}header div,main{width:min(1180px,92%);margin:auto}
-header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header div{padding:18px 0;font-size:16px;letter-spacing:1px}
-header span{color:#b5e6d8;font-size:14px}h1{font-size:34px;margin:30px 0 6px;letter-spacing:-1px}
-p{margin:5px 0 17px;color:#526b6d}h2{margin:0;font-size:18px}
-.layout{display:grid;grid-template-columns:310px 1fr;gap:24px;align-items:start}
-.panel,article{padding:22px;background:white;border:1px solid #dce6e3;border-radius:15px}
-button,input,textarea,select{font:inherit}button,select{cursor:pointer}button{border:0;padding:9px 14px;border-radius:8px;background:#eaf2f0;color:#13504b}
-button:hover{filter:brightness(.94)}button:disabled{opacity:.6}.tabs{display:flex;padding:4px;background:#eaf2f0;border-radius:10px;margin-bottom:20px}.tabs button{flex:1}.tabs .on{background:white;font-weight:bold;box-shadow:0 2px 4px #1232}
-textarea,input,select{border:1px solid #cbdad7;padding:10px;border-radius:8px;width:100%;background:#fafcfb;color:inherit}
-textarea{resize:vertical;margin-top:6px}select{width:auto;padding:6px 20px}form .row{margin:18px 0}.go{background:#006d69;color:white;width:100%;font-weight:bold;padding:12px}
-small,#msg{font-size:13px;color:#526b6d}#msg{margin-top:12px;overflow-wrap:anywhere}.examples button{font-size:13px;margin:4px 5px 0 0;padding:5px 9px}
-#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px}
-article{min-width:0;padding:12px}article:first-child{border-color:#087970}article img,#preview{background:#fafaf8;object-fit:contain;width:100%;height:152px;border-radius:8px}
-article b{display:block;margin-top:5px;overflow-wrap:anywhere}article strong{color:#006d69;font-variant-numeric:tabular-nums}
-#chart{width:100%;display:block}#chart:not([src]),#preview:not([src]){display:none}#sample{margin-top:8px}summary{cursor:pointer}details{margin:20px 0 36px}#bank{display:flex;gap:6px;flex-wrap:wrap}#bank img{width:75px;height:66px;object-fit:contain}#bank button{padding:4px;background:white}
-@media(max-width:800px){.layout{grid-template-columns:1fr}h1{font-size:26px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px}}
-</style>
-<header><div><b>图文检索实验室</b><span id="mode">正在载入图库</span></div></header>
-<main><h1>用文字找图片，用图片找描述</h1><p id="intro"></p>
+*{box-sizing:border-box}
+:root{--navy:#132f40;--teal:#00736c;--sub:#516976;--line:#d8e2e5;--bg:#f3f6f7}
+body{margin:0;color:var(--navy);background:var(--bg);font:15px/1.55 "Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+main,header>div{width:min(94%,1330px);margin:auto}
+header{background:#102e3d;color:white}
+header>div,.row,.brand,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{min-height:64px;padding:12px 0}.brand{font-size:18px;font-weight:700;letter-spacing:1px}
+.brand svg{width:31px;height:31px}#mode{font-size:14px;color:#c3f1e6}#mode:before{content:"";width:8px;height:8px;display:inline-block;border-radius:100%;background:#68debc;margin-right:9px}
+button,textarea,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:#eaf2f2;border:0;color:#145951;padding:8px 13px;border-radius:8px;font-weight:600}
+button:hover{filter:brightness(.95)}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #5ba7bd}button:disabled{opacity:.63;cursor:wait}
+h1{font-size:clamp(23px,2.1vw,31px);margin:0;letter-spacing:-.4px}
+h2{margin:0;font-size:17px}p{margin:3px 0 0;color:var(--sub)}
+small,#msg,#intro,#gap{font-size:13px;color:var(--sub)}
+.lead{margin:22px 0 20px}.lead button{background:white;border:1px solid var(--line);font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(278px,26%) minmax(0,1fr);gap:24px;align-items:start}
+.panel,article{border:1px solid var(--line);border-radius:14px;background:white}
+.panel{padding:20px}.tabs{display:flex;padding:4px;background:#edf3f3;border-radius:10px;margin-bottom:18px}
+.tabs button{flex:1;background:transparent;color:var(--sub)}
+.tabs .on{background:white;box-shadow:0 2px 5px #1232;color:var(--teal)}
+textarea,select,input{border:1px solid #c6d5d9;border-radius:8px;padding:10px;background:white}
+textarea,input{display:block;width:100%;margin:7px 0;font-size:16px;resize:vertical}
+input[type=file]{font-size:12px}select{padding:5px 12px}form .row{margin:16px 0}
+#examples{display:flex;gap:6px;flex-wrap:wrap}#examples button,#sample{font-size:13px;padding:5px 9px;font-weight:500}
+.go{background:var(--teal);color:white;width:100%;padding:12px;font-weight:700}
+#msg{margin-top:11px;overflow-wrap:anywhere}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:10px 0 16px}
+article{min-width:0;padding:10px 10px 13px;overflow:hidden}
+article:first-child{border:1.5px solid var(--teal);box-shadow:0 4px 14px #16423d0a}
+.cover{display:block;width:100%;padding:0;overflow:hidden;background:#f0f4f5;position:relative}
+.cover img,#preview{display:block;width:100%;height:clamp(122px,11.3vw,174px);object-fit:contain}
+.cover img{object-fit:cover}.cover:hover:after{content:"用此图反查描述";position:absolute;bottom:0;left:0;right:0;color:white;background:#0d3141da;padding:5px;font-size:13px}
+#preview{margin:8px 0;border-radius:6px}
+article .row{padding:8px 2px 5px}article strong{font-size:19px;line-height:1;font-variant-numeric:tabular-nums;color:var(--teal)}
+article b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:500 14px/1.4 "Segoe UI",Arial,sans-serif;margin:0 2px}
+article.expanded b{-webkit-line-clamp:unset}
+article .more{padding:0;margin:5px 2px 0;color:var(--teal);font-size:12px;background:none}
+#chart{width:100%;display:block;max-height:228px;object-fit:contain}#chart:not([src]),#preview:not([src]){display:none}.chartpanel{padding:14px 18px}
+#bank{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:9px}
+#bank button{background:white;border:1px solid var(--line);padding:2px;font-size:11px;line-height:1.2;overflow:hidden}
+#bank img{border-radius:5px;display:block;width:100%;height:36px;object-fit:cover;margin-bottom:2px}
+aside{margin:17px 0 20px}aside>small{font-weight:600}#gap{color:var(--teal);font-weight:600}
+#note{margin:14px 0 25px} #notice{font-size:14px;font-weight:600;color:#155e58}#notice:empty{display:none}
+#record{color:#a02f35}#record:before{content:"● ";font-size:12px}
+@media(max-height:810px) and (min-width:861px){.lead{margin:12px 0}header>div{min-height:51px;padding:8px 0}.panel{padding:14px}#chart{max-height:174px}.cover img,#preview{height:125px}#grid{margin-bottom:10px}#bank img{height:30px}aside{margin-top:10px}article{padding:8px}#note{margin-top:5px}}
+@media(max-width:860px){.layout{grid-template-columns:1fr;gap:8px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#bank{grid-template-columns:repeat(5,1fr)}.panel{padding:15px}.lead{margin:12px 0}#mode{font-size:12px}.row{gap:6px}}
+@media(max-width:510px){#grid{grid-template-columns:1fr}.cover img{height:auto}}
+</style></head>
+<body>
+<header><div><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke-width="2.2" stroke-linejoin="round"><rect x="2" y="4" width="22" height="19" rx="4" stroke="#96ead9"/><path d="M3 19l7-7 5 5 5-4 4 4M10 27h19V10" stroke="white"/><circle cx="17" cy="9.6" r="1.6" fill="#96ead9"/></svg>图文检索实验室</div><span id="mode">正在载入图库</span></div></header>
+<main>
+<div class="row lead"><div><h1>用文字找图片，用图片找描述</h1><p id="intro"></p></div><nav><span id="notice" role="status"></span><button id="demo" hidden>自动演示</button><button id="record" hidden>录制演示</button></nav></div>
 <div class="layout">
+<div>
 <form class="panel" id="form">
 <div class="tabs"><button type="button" class="on" id="t">文搜图</button><button type="button" id="i">图搜文</button></div>
-<div id="textBox"><label for="query">检索内容</label><textarea id="query" maxlength="500" rows="3"></textarea><div class="examples" id="examples"></div></div>
-<div id="photoBox" hidden><label for="photo">选择本地图片</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><img id="preview" alt="待检索图片"><button type="button" id="sample">使用图库示例</button></div>
+<div id="textBox"><label for="query">英文检索词</label><textarea id="query" maxlength="500" rows="2" placeholder="请输入英文短语"></textarea><div id="examples"></div></div>
+<div id="photoBox" hidden><label for="photo">选择本地图片</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><img id="preview" alt="查询图片"><button id="sample" type="button">使用图库示例</button></div>
 <div class="row"><label for="k">展示数量</label><select id="k"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></div>
 <button class="go" id="go">开始检索</button><div role="status" id="msg"></div>
 </form>
-<section><div class="row"><h2 id="result">检索结果</h2><small>按余弦相似度降序排列</small></div><div id="grid"></div>
-<div class="panel"><div class="row"><h2>全部候选的相似度</h2><small>横轴为图库编号，深绿色为前 K 项</small></div><img id="chart" alt="每个候选项的余弦相似度柱状图"></div></section>
-</div><details><summary>浏览图库并选图检索</summary><div id="bank"></div></details></main>
+<aside><small>本地图库 · 点击任意图片反查描述</small><div id="bank"></div></aside></div>
+<section><div class="row"><h2 id="result">检索结果</h2><span id="gap"></span></div><div id="grid"></div>
+<div class="panel chartpanel"><div class="row"><h2>余弦相似度</h2><small>横轴为图库编号，深绿色为前 K 项</small></div><img id="chart" alt="候选图文的余弦相似度柱状图"></div>
+<p id="note"><small>按相似度从高到低排列，分数不代表概率。图搜文返回图库中的已有描述。</small></p></section>
+</div></main>
 <script>
-const el=id=>document.getElementById(id);
-let byText=true,file,previewUrl,info;
-function tab(text){byText=text;el('t').classList.toggle('on',text);el('i').classList.toggle('on',!text);el('photoBox').hidden=text;el('textBox').hidden=!text}
+const el=id=>document.getElementById(id), id2=i=>String(i+1).padStart(2,'0');
+let byText=true,file,previewUrl,info,examples,serial=0;
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+// The browser always requests the live backend in the FastAPI edition.
+const source={
+  pic:i=>'/image/'+i,
+  info:async()=> (await fetch('/api/info')).json(),
+  blob:async i=>{const r=await fetch('/image/'+i);if(!r.ok)throw Error('无法读取图库图片');return r.blob()},
+  run:async(text,photo,k)=>{
+    const data=new FormData();
+    if(text)data.append('text',text);else data.append('photo',photo,'query.jpg');
+    data.append('k',k);
+    const r=await fetch('/api/search',{method:'POST',body:data}), body=await r.json();
+    if(!r.ok)throw Error(body.detail); return body;
+  }
+};
+// End data adapter
+function clearResults(){
+  serial++;el('grid').replaceChildren();el('chart').removeAttribute('src');
+  el('gap').textContent='';el('msg').textContent='';el('result').textContent='检索结果';el('go').disabled=false;
+}
+function tab(text){
+  clearResults();byText=text;el('t').classList.toggle('on',text);el('i').classList.toggle('on',!text);
+  el('photoBox').hidden=text;el('textBox').hidden=!text;
+}
 el('t').onclick=()=>tab(true);el('i').onclick=()=>tab(false);
-function show(f){file=f;if(previewUrl)URL.revokeObjectURL(previewUrl);el('preview').removeAttribute('src');if(f)el('preview').src=previewUrl=URL.createObjectURL(f)}
-el('photo').onchange=e=>show(e.target.files[0]);
-async function sample(n){tab(false);el('photo').value='';show(await (await fetch('/image/'+n)).blob());await search()}
+function show(f){
+  file=f;if(previewUrl)URL.revokeObjectURL(previewUrl);el('preview').removeAttribute('src');
+  if(f)el('preview').src=previewUrl=URL.createObjectURL(f)
+}
+el('photo').onchange=e=>{clearResults();show(e.target.files[0])};
+el('query').oninput=clearResults;
+el('k').onchange=()=>{if(byText?el('query').value.trim():file)search()};
+async function sample(n){
+  tab(false);el('photo').value='';show(null);const job=serial;
+  try{const f=await source.blob(n);if(job!==serial)return;show(f);return await search()}
+  catch(e){el('msg').textContent=e.message}
+}
 el('sample').onclick=()=>sample(Math.min(7,info.count-1));
+function cardFor(r,rank){
+  const card=document.createElement('article');
+  card.innerHTML='<button class="cover" type="button"><img></button><div class="row"><small></small><strong></strong></div><b></b><button class="more" type="button">展开全文</button>';
+  const img=card.querySelector('img');img.src=source.pic(r.id);img.alt=r.caption;
+  card.querySelector('.cover').onclick=()=>sample(r.id);
+  card.querySelector('small').textContent='#'+(rank+1)+'  ·  图库 '+id2(r.id);
+  card.querySelector('strong').textContent=r.score.toFixed(4);
+  const caption=card.querySelector('b'),more=card.querySelector('.more');
+  caption.textContent=r.caption;more.onclick=()=>{more.textContent=card.classList.toggle('expanded')?'收起':'展开全文'};
+  el('grid').append(card);more.hidden=caption.scrollHeight<=caption.clientHeight+1;
+}
 async function search(){
- if(el('go').disabled)return;
- const data=new FormData(),text=el('query').value.trim(),direction=byText;
- if(direction?!text:!file){el('msg').textContent='请先填写文字或选择图片。';return}
- if(direction)data.append('text',text);else data.append('photo',file,'query.png');
- data.append('k',el('k').value);el('go').disabled=true;el('msg').textContent='正在计算相似度…';
- el('grid').replaceChildren();el('chart').removeAttribute('src');el('result').textContent='检索结果';
- try{
- const res=await fetch('/api/search',{method:'POST',body:data});const body=await res.json();
- if(!res.ok)throw Error(body.detail);
- for(const [rank,r] of body.items.entries()){
- const card=document.createElement('article');
- card.innerHTML='<img><div class="row"><small></small><strong></strong></div><b></b>';
- const img=card.querySelector('img');img.src='/image/'+r.id;img.alt=r.caption;
- card.querySelector('small').textContent='#'+(rank+1)+'  ·  图库 '+String(r.id+1).padStart(2,'0');
- card.querySelector('strong').textContent=r.score.toFixed(4);
- card.querySelector('b').textContent=r.caption;
- el('grid').append(card)}
- el('chart').src='data:image/png;base64,'+body.chart;el('msg').textContent='已比较 '+info.count+' 个候选。并列时保留图库顺序。';
- el('result').textContent=(direction?'匹配图片':'匹配描述')+'  /  Top '+body.items.length
- }catch(e){el('msg').textContent=e.message}finally{el('go').disabled=false}
+  clearResults();const job=serial,direction=byText,text=el('query').value.trim();
+  if(direction?!text:!file){el('msg').textContent='请先填写文字或选择图片。';return false}
+  el('go').disabled=true;el('msg').textContent='正在计算相似度…';
+  try{
+    const body=await source.run(direction?text:null,direction?null:file,+el('k').value);
+    if(job!==serial)return false;
+    body.items.forEach(cardFor);el('chart').src=body.chartUrl||'data:image/png;base64,'+body.chart;
+    el('result').textContent=(direction?'匹配图片':'匹配描述')+'  /  Top '+body.items.length;
+    const [a,b]=body.items;
+    el('gap').textContent='首位 '+id2(a.id)+(b?'   ·   领先第二名 '+(a.score-b.score).toFixed(4):'');
+    el('msg').textContent='已比较 '+info.count+' 个候选，首位得分 '+a.score.toFixed(4)+'。';
+    return true;
+  }catch(e){if(job===serial)el('msg').textContent=e.message;return false}
+  finally{if(job===serial)el('go').disabled=false}
 }
 el('form').onsubmit=e=>{e.preventDefault();search()};
 async function init(){
- info=await (await fetch('/api/info')).json();const ctrl=info.mode==='control';
- el('mode').textContent=(ctrl?'几何对照实验':'OpenCLIP ViT-B/32')+'  ·  '+info.count+' 项  /  '+info.dim+' 维';
- el('intro').textContent=ctrl?'独立规则实验，未使用 CLIP 权重。支持红、黄、蓝、绿和圆形、方形、三角形，请上传浅底单色图形。':'使用课程权重和本地图库。建议输入英文短语，上传图片仅用于本次查询。';
- const examples=ctrl?['blue triangle','红色圆形','green square']:['a panda','birds','a car'];
- el('query').value=examples[0];
- for(const s of examples){const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{el('query').value=s;search()};el('examples').append(b)}
- for(let j=0;j<info.count;j++){const b=document.createElement('button'),img=document.createElement('img');img.alt='图库 '+(j+1);img.loading='lazy';img.src='/image/'+j;b.append(img);b.onclick=()=>sample(j);el('bank').append(b)}
- await search()
+  info=await source.info();const ctrl=info.mode==='control';
+  el('mode').textContent=(info.title||(ctrl?'几何对照实验':'OpenCLIP ViT-B/32 · 实时编码'))+'  ·  '+info.count+' 项  /  '+info.dim+' 维';
+  el('intro').textContent=info.intro||(ctrl?'未使用 CLIP 权重。可检索单色几何图形。':'输入英文或上传图片。点击检索结果中的图片，可以继续反查描述。');
+  examples=ctrl?['blue triangle','红色圆形','green square']:['a panda','a vintage car','a flock of birds'];
+  el('query').value=examples[0];
+  for(const s of examples){const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{el('query').value=s;search()};el('examples').append(b)}
+  for(let j=0;j<info.count;j++){
+    const b=document.createElement('button'),img=document.createElement('img');
+    img.alt='图库 '+id2(j);img.src=source.pic(j);b.append(img,id2(j));b.onclick=()=>sample(j);el('bank').append(b)
+  }
+  await search();
+  if(!ctrl&&info.count===10){
+    el('demo').hidden=false;
+    el('record').hidden=!(info.mode==='clip'&&navigator.mediaDevices?.getDisplayMedia&&window.MediaRecorder);
+  }
 }
-init().catch(e=>el('msg').textContent=e.message)
-</script></html>
+// Walk through live requests. The recorder runs only after an explicit tab selection.
+async function walk(recording){
+  if(el('demo').disabled)return;
+  const notice=el('notice');
+  let stream,recorder,chunks=[],cancel=false,ok=false;
+  el('demo').disabled=el('record').disabled=true;
+  try{
+    if(recording){
+      notice.textContent='请选择当前检索标签页';
+      stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"browser",frameRate:24},audio:false,preferCurrentTab:true});
+      const track=stream.getVideoTracks()[0],surface=track.getSettings().displaySurface;
+      if(surface&&surface!=='browser')throw Error('请只选择本检索标签页录制。');
+      track.onended=()=>{cancel=true};
+      const mimeType=['video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+      recorder=new MediaRecorder(stream,mimeType?{mimeType,videoBitsPerSecond:4000000}:{});
+      recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+      recorder.onstop=()=>{
+        if(!chunks.length||!ok)return;
+        const a=document.createElement('a'),url=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));
+        a.href=url;a.download='Project5-WebApp.'+(recorder.mimeType.includes('mp4')?'mp4':'webm');
+        a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      };
+      recorder.start(1000);
+    }
+    document.querySelector('.layout').inert=true;window.scrollTo(0,0);
+    async function hold(ms){await pause(ms);if(cancel)throw Error('录制中止，可重新录制')}
+    const check=()=>{if(!el('grid').children.length)throw Error(el('msg').textContent||'查询未完成')};
+    async function typeQuery(label,phrase){
+      tab(true);notice.textContent=label;el('query').value='';
+      for(const letter of phrase){el('query').value+=letter;await hold(95)}
+      await hold(550);await search();check();await hold(5400);
+    }
+    async function reverse(label){
+      notice.textContent=label;
+      const first=el('grid').querySelector('img').src;
+      const index=[...el('bank').querySelectorAll('img')].findIndex(i=>i.src===first);
+      if(index<0)throw Error('未找到首位图片');
+      await hold(1000);await sample(index);check();
+      await hold(1800);
+      const more=el('grid').querySelector('.more');
+      if(!more.hidden){more.parentElement.classList.add('expanded');more.textContent='收起'}
+      await hold(5000);
+    }
+    el('k').value='3';
+    await typeQuery('01 / 05　用英文检索图片',examples[0]);
+    await reverse('02 / 05　用首位图片反查描述');
+    await typeQuery('03 / 05　更换检索词',examples[1]);
+    await typeQuery('04 / 05　比较相似度分布',examples[2]);
+    await reverse('05 / 05　再次验证图搜文');
+    ok=true;notice.textContent=recording?'录制完成，请查看下载文件':'演示完成';
+  }catch(e){notice.textContent=e.name==='NotAllowedError'?'录制已取消':e.message}
+  finally{
+    if(recorder?.state==='recording')recorder.stop();
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    el('demo').disabled=el('record').disabled=false;document.querySelector('.layout').inert=false;
+  }
+}
+el('demo').onclick=()=>walk(false);el('record').onclick=()=>walk(true);
+init().catch(e=>el('msg').textContent='载入失败，请确认服务已启动。'+e.message);
+</script>
+</body></html>

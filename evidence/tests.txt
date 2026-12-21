@@ -25,8 +25,11 @@ test_text_first_eot (test_core.ModelTests.test_text_first_eot) ... ok
 test_text_projection_direction (test_core.ModelTests.test_text_projection_direction) ... ok
 test_token_truncation (test_core.ModelTests.test_token_truncation) ... ok
 test_zero_cls (test_core.ModelTests.test_zero_cls) ... ok
+test_incomplete_package (test_launcher.LauncherTests.test_incomplete_package) ... ok
+test_only_trusted_names (test_launcher.LauncherTests.test_only_trusted_names) ... ok
+test_reject_changed_weight (test_launcher.LauncherTests.test_reject_changed_weight) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 2.054s
+Ran 30 tests in 1.263s
 
 OK

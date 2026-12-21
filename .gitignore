@@ -12,3 +12,8 @@ local_gallery/
 
 evidence/course_results.json
 figs/
+web_env/
+.course/
+web_error.txt
+*.webm
+*.mp4
