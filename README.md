@@ -6,7 +6,7 @@
 
 ## 面试演示 · 先启动 Web App
 
-Windows 用户解压后双击 **Start.cmd**，也可运行 `python -B start_web.py`。选择原始 P4 ZIP 或旁边有 demo_data 的 openclip.npz。首次缺少依赖时会联网创建项目专用环境。启动器会校验权重和十张图，执行文搜图、图搜文自检，通过后自动打开本地页面。默认端口 8000，如已占用会另选端口。请保留终端窗口。
+Windows 用户解压后双击 **Start.cmd**，也可运行 `python -B start_web.py`。选择原始 P4 ZIP 或旁边有 demo_data 的 openclip.npz。请勿选择刚下载的 WebApp 启动包。支持内嵌最多两层 ZIP 和分别选择课程权重与图库。原包中若另有多个很大的压缩包，建议先解压再选 openclip.npz。首次缺少依赖时会联网创建项目专用环境。启动器会校验权重和十张图，执行文搜图、图搜文自检，通过后自动打开本地页面。默认端口 8000，如已占用会另选端口。请保留终端窗口。
 
 1. 确认页顶显示 **OpenCLIP ViT-B/32 · 实时编码 · 10 项 / 512 维**。
 2. 输入 a panda 查找 08 号熊猫。点击首张图片反查描述，再试本地上传。
@@ -76,7 +76,7 @@ python -B test.py --image demo_data/images/n24_017ea726-ccc3-5ace-840d-11dac408b
 
 | 命令 | 输入和已保存结果 |
 | --- | --- |
-| `python -B -m unittest discover -s tests -v` | 30 项本地测试（含 3 项启动器测试），见 [测试记录](evidence/tests.txt) |
+| `python -B -m unittest discover -s tests -v` | 34 项本地测试（含 7 项启动器测试），见 [测试记录](evidence/tests.txt) |
 | `python -B numerical_check.py` | 固定种子 2026，双塔各 12 层，FP32 与独立 FP64 计算对照，见 [误差](evidence/numerical.json) |
 | `python -B control.py` | 12 个图文对、两种几何判别方法、四种角度，见 [逐条名次](evidence/control.json) |
 | `python -B audit.py data.csv` | 需要课程根目录的原始 CSV，见 [元数据摘要](evidence/audit.json) |

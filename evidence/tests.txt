@@ -26,10 +26,18 @@ test_text_projection_direction (test_core.ModelTests.test_text_projection_direct
 test_token_truncation (test_core.ModelTests.test_token_truncation) ... ok
 test_zero_cls (test_core.ModelTests.test_zero_cls) ... ok
 test_incomplete_package (test_launcher.LauncherTests.test_incomplete_package) ... ok
-test_only_trusted_names (test_launcher.LauncherTests.test_only_trusted_names) ... ok
+test_nested_archive_and_renamed_checkpoint (test_launcher.LauncherTests.test_nested_archive_and_renamed_checkpoint) ... 正在检查内层 ZIP P4.zip
+已确认 P4 双塔权重。
+ok
+test_only_trusted_names (test_launcher.LauncherTests.test_only_trusted_names) ... 已确认 P4 双塔权重。
+ok
 test_reject_changed_weight (test_launcher.LauncherTests.test_reject_changed_weight) ... ok
+test_separate_gallery_and_weights (test_launcher.LauncherTests.test_separate_gallery_and_weights) ... 已确认 P4 双塔权重。
+ok
+test_tool_archive_message (test_launcher.LauncherTests.test_tool_archive_message) ... ok
+test_unpacked_directory (test_launcher.LauncherTests.test_unpacked_directory) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 1.263s
+Ran 34 tests in 1.945s
 
 OK

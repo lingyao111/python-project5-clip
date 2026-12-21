@@ -42,3 +42,37 @@ class LauncherTests(unittest.TestCase):
                 z.writestr(k,v if k!="openclip.npz" else b"bad")
         with self.assertRaises(ValueError):
             launch.import_course(self.source)
+
+    def test_nested_archive_and_renamed_checkpoint(self):
+        import io
+        inner=io.BytesIO()
+        with ZipFile(inner,"w") as z:
+            for k,v in self.data.items():
+                z.writestr("P4/"+k.replace("openclip.npz","openclip (1).npz"),v)
+        with ZipFile(self.source,"w") as z:
+            z.writestr("课程/P4.zip",inner.getvalue())
+        self.assertTrue(launch.valid(launch.import_course(self.source)))
+
+    def test_tool_archive_message(self):
+        with ZipFile(self.source,"w") as z:
+            z.writestr("tool/Start.cmd",b"")
+        with self.assertRaisesRegex(ValueError,"启动工具包"):
+            launch.import_course(self.source)
+
+    def test_separate_gallery_and_weights(self):
+        with ZipFile(self.source,"w") as z:
+            for k,v in self.data.items():
+                if k!="openclip.npz":
+                    z.writestr(k,v)
+        with self.assertRaisesRegex(ValueError,"openclip.npz"):
+            launch.import_course(self.source)
+        weight=self.root/"openclip (2).npz"
+        weight.write_bytes(self.data["openclip.npz"])
+        self.assertTrue(launch.valid(launch.import_course(weight)))
+
+    def test_unpacked_directory(self):
+        for k,v in self.data.items():
+            p=self.root/"P4"/k
+            p.parent.mkdir(exist_ok=True,parents=True)
+            p.write_bytes(v)
+        self.assertEqual(launch.import_course(self.root/"P4/openclip.npz"),self.root/"P4")
